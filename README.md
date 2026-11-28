@@ -87,4 +87,7 @@ each drill-down.
 `.github/workflows/daily.yml` runs tests + the pipeline at 06:00 UTC daily,
 on every push to `src/`, `scripts/`, `config/` or `tests/`, and on manual
 dispatch (the dashboard's "Update data now" button links there). The bot
-commits the rebuilt dashboard and DB snapshot; GitHub Pages serves `/docs`.
+commits the rebuilt dashboard; GitHub Pages serves `/docs`. `data/trust.db`
+is **not** in git (it exceeds GitHub's 100 MB file limit and grows with
+history) — day-to-day DB continuity is the rolling Actions cache
+(`trust-db-*`, refreshed by every successful run).

@@ -1,6 +1,4 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-.env
+data/trust.db
 data/trust.db-wal
 data/trust.db-shm
+__pycache__/
