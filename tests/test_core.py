@@ -188,6 +188,25 @@ def test_company_window_excludes_future_days(tmp_path, monkeypatch):
     assert row is not None, "openai should be scored on 2026-11-10"
     assert row[0] == 3, f"future items leaked into window: n_eff={row[0]}, want 3"
 
+def test_build_dashboard_tolerates_zero_se(tmp_path, monkeypatch):
+    """Regression: build crashed with KeyError 'weights' when every series row
+    for a lens had se=0 (zero-variance bucket — observed failing the Build
+    dashboard step on the CI runner, 2026-11-27/28)."""
+    import shutil, store, build_dashboard
+    root = str(tmp_path)
+    shutil.copytree(os.path.join(os.path.dirname(__file__), "..", "config"),
+                    os.path.join(root, "config"))
+    con = store.connect(str(tmp_path / "trust.db"))
+    con.execute("INSERT INTO series VALUES ('2026-11-27','gdelt_biz','business',"
+                "'field',0.0,20.0,0.0,20)")            # se=0.0: all directions equal
+    con.execute("INSERT INTO lens_daily VALUES ('2026-11-27','business',0.0,0.0,"
+                "20.0,1.0,1,1)")
+    con.commit(); con.close()
+    monkeypatch.setattr(build_dashboard, "ROOT", root)
+    monkeypatch.setattr(build_dashboard, "DB", str(tmp_path / "trust.db"))
+    out = build_dashboard.build("2026-11-27")
+    assert os.path.exists(out) and os.path.getsize(out) > 1000
+
 def test_gkg_batch_times_exact_day():
     import datetime as dt
     end = dt.datetime(2026, 11, 21, 0, 0, tzinfo=dt.UTC)

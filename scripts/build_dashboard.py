@@ -252,7 +252,10 @@ def build(day=None):
             import combine as cmb
             _, _, meta = cmb.blend_lens([dict(source=s, wmean=0, se=se2, n_eff=1)
                                          for s, se2 in wrows])
-            srcs = [{"source": s, "w": meta["weights"].get(s, 0)} for s, _ in wrows]
+            # blend_lens returns {} when every row has se=0 (zero-variance
+            # bucket, e.g. all items scored direction 0 that day) — tolerate
+            srcs = [{"source": s, "w": meta.get("weights", {}).get(s, 0)}
+                    for s, _ in wrows]
         lenses.append({"lens": lens, "value": value, "se": se, "n_eff": n_eff,
                        "coverage": cov, "published": pub, "sources": srcs})
     companies = []
