@@ -35,7 +35,9 @@ src/aggregate.py         dedup, reach caps, author caps, weighted series
 src/combine.py           lens blending, composite, survey gap
 scripts/daily_update.py  collect → score → correct → aggregate → combine
 scripts/build_dashboard.py  static docs/index.html (GitHub Pages-ready)
-tests/test_core.py       24 tests
+scripts/tone_backfill.py  5-year GDELT native-tone history (field + per company)
+scripts/build_sentiment.py  static docs/sentiment.html (the 5-year tone view)
+tests/test_core.py + test_tone_backfill.py  34 tests
 ```
 
 ## Run
@@ -47,7 +49,9 @@ python3 scripts/daily_update.py --no-timelines  # skip writing GDELT tone rows
 python3 scripts/backfill_gkg.py --from 2026-08-28   # history, budget-bounded, re-runnable
 python3 scripts/backfill_gkg.py --from 2021-01-01 --force   # re-run days too (after term/scoring changes)
 python3 scripts/build_dashboard.py           # -> docs/index.html
-python3 -m pytest tests/ -q                  # 24 tests
+python3 scripts/tone_backfill.py             # 5y GDELT tone history, resumable
+python3 scripts/build_sentiment.py           # -> docs/sentiment.html
+python3 -m pytest tests/ -q                  # 34 tests
 ```
 
 The dashboard shows field-level lens cards, a Trend section (composite band,
@@ -55,6 +59,16 @@ per-lens lines, GDELT tone panel — word-list measure, read day-to-day
 change only), a Company trends overlay chart (add several companies; dashed
 segments are LOW CONF days), and per-company score-history sparklines in
 each drill-down.
+
+A second page, `docs/sentiment.html` ("5-year GDELT tone"), shows GDELT's
+**own** article tone (GKG V2Tone) for the AI field and each company over the
+full backfilled window — a separate, independent series from the trust score:
+read relative movement and company-vs-company gaps, never the absolute level
+(known negative lean). It includes a share-of-AI-coverage view, 7-day rolling
+smoothing, and dashed LOW CONF days (<5 articles). Per-day native sums
+(tone×wordcount, wordcount, n) are kept in `data/tone_history.jsonl` so every
+plotted point can be re-derived. Populated by the `tone-backfill` workflow
+(manual dispatch, resumable, ~2 passes for 5 years).
 
 ## Known limitations (v0, stated not hidden)
 
