@@ -331,7 +331,7 @@ def build(day=None):
     html = f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Trust Tracker — {day}</title><style>{CSS}</style></head><body><div class="wrap">
-<h1>AI Trust Tracker <a class="btn" href="https://github.com/ahow/ai-trust-tracker/actions/workflows/daily.yml" target="_blank" rel="noopener">&#10227; Update data now</a></h1>
+<h1>AI Trust Tracker <a class="btn" href="https://github.com/ahow/ai-trust-tracker/actions/workflows/daily.yml" target="_blank" rel="noopener">&#10227; Update data now</a><a class="btn" href="sentiment.html">5-year GDELT tone &rarr;</a></h1>
 <div class="sub">Data day {day} · built {built_at} · rubric v0-lexicon (PRIOR) · bias terms b=0 (PRIOR) · all series PROVISIONAL until survey calibration<br>
 <span class="btn-note">The button opens GitHub Actions &rarr; "Run workflow" (sign-in required). A static page cannot run the pipeline itself; the run takes ~5 min and the bot commits the refreshed dashboard automatically.</span></div>
 <div id="kpis" class="kpis"></div>
