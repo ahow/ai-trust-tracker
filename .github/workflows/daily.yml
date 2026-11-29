@@ -58,4 +58,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "data: daily update ${{ github.run_id }}"
-          file_pattern: "docs/index.html data/trust.db"
+          file_pattern: "docs/index.html"
