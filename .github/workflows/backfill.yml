@@ -69,4 +69,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "data: GKG backfill pass from ${{ inputs.from_day }}"
-          file_pattern: "docs/index.html data/trust.db"
+          file_pattern: "docs/index.html"
