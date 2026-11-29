@@ -1,0 +1,32 @@
+name: tone-backfill
+on:
+  workflow_dispatch:
+    inputs:
+      from_day: {description: "Start, YYYY-MM-DD inclusive (blank = 5 years ago)", required: false, default: ""}
+      to_day: {description: "End, YYYY-MM-DD inclusive (blank = yesterday)", required: false, default: ""}
+      budget_min: {description: "Time budget in minutes (job cap 6h; keep <= 330)", required: true, default: "330"}
+      force: {description: "Re-run days that already have data", type: boolean, required: true, default: false}
+  schedule:
+    - cron: "0 7 * * 0"
+concurrency: {group: tone-backfill, cancel-in-progress: false}
+permissions: {contents: write}
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests pyyaml pytest
+      - run: python3 -m pytest tests/ -q
+      - name: Backfill tone days (oldest missing first, budget-bounded)
+        run: |
+          ARGS="--budget-min ${{ inputs.budget_min || '330' }}"
+          if [ -n "${{ inputs.from_day }}" ]; then ARGS="$ARGS --from ${{ inputs.from_day }}"; fi
+          if [ -n "${{ inputs.to_day }}" ]; then ARGS="$ARGS --to ${{ inputs.to_day }}"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          python3 scripts/tone_backfill.py $ARGS
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "data: GDELT tone backfill pass (${{ github.run_number }})"
+          file_pattern: "data/tone_history.jsonl docs/sentiment.html"
